@@ -15,9 +15,9 @@ Standard).
 - [ ] **0.7** Gate: `icesuite fork status` prints a correct line for each of the five forks
 
 ## Phase 1 — Mirror, status, markers
-- [ ] **1.1** `mirror`: the fork's upstream branch to upstream's newest stable tag, fast-forward only
-- [ ] **1.2** `markers`, generalized from IceFin Player's `hook-count.sh`
-- [ ] **1.3** `status` flags a fork whose last scheduled run is overdue
+- [x] **1.1** `mirror`: the fork's upstream branch to upstream's newest stable tag, fast-forward only
+- [x] **1.2** `markers`, generalized from IceFin Player's `hook-count.sh`
+- [x] **1.3** `status` flags a fork whose last scheduled run is overdue
 - [ ] **1.4** Gate: `markers` matches `hook-count.sh` on IceFin Player's last 20 commits; `mirror` on a scratch copy of IceBreaker lands on upstream's latest tag
 
 ## Phase 2 — Canary, adopt, reusable workflows

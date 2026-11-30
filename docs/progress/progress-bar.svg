@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="76" viewBox="0 0 820 76" role="img" aria-label="Road to forkkit 1.0: 31% (6 of 19 tasks)">
-<title>Road to forkkit 1.0: 31%</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="76" viewBox="0 0 820 76" role="img" aria-label="Road to forkkit 1.0: 47% (9 of 19 tasks)">
+<title>Road to forkkit 1.0: 47%</title>
 <style>
   .bg{fill:#fcfdfe;stroke:#d3dde4} .fg{fill:#1d1a18} .mu{fill:#6d655e} .track{fill:#d6e7ef} .done{fill:#0A6F99} .full{fill:#2f6b3a} .tick{fill:#fcfdfe;opacity:.9}
   @media (prefers-color-scheme: dark){ .bg{fill:#06303f;stroke:#0d4a60} .fg{fill:#f1ebe2} .mu{fill:#a99f94} .track{fill:#0b3e50} .done{fill:#2DD7FF} .full{fill:#6fbf7c} .tick{fill:#06303f} }
@@ -7,9 +7,9 @@
 </style>
 <rect class="bg" x="0.5" y="0.5" width="819" height="75" rx="10"/>
 <text class="fg" x="16" y="27" font-size="15" font-weight="700">Road to forkkit 1.0 <tspan class="mu" font-weight="400">· Phase 0 of 5: Scaffold</tspan></text>
-<text class="fg" x="804" y="27" font-size="15" font-weight="700" text-anchor="end">31% <tspan class="mu" font-weight="400">· 6/19 tasks</tspan></text>
+<text class="fg" x="804" y="27" font-size="15" font-weight="700" text-anchor="end">47% <tspan class="mu" font-weight="400">· 9/19 tasks</tspan></text>
 <rect class="track" x="16" y="40" width="788" height="14" rx="7"/>
 <clipPath id="c"><rect x="16" y="40" width="788" height="14" rx="7"/></clipPath>
-<g clip-path="url(#c)"><rect class="done" x="16" y="40" width="248.84" height="14"/><rect class="tick" x="305.57" y="40" width="1.5" height="14"/><rect class="tick" x="471.46" y="40" width="1.5" height="14"/><rect class="tick" x="637.36" y="40" width="1.5" height="14"/><rect class="tick" x="720.3" y="40" width="1.5" height="14"/></g>
-<text class="mu" x="16" y="70" font-size="11">Updated Nov 30, 2026 · 4:17 AM · 5 phases · click for the full tracker</text>
+<g clip-path="url(#c)"><rect class="done" x="16" y="40" width="248.84" height="14"/><rect class="done" x="306.32" y="40" width="124.42" height="14"/><rect class="tick" x="305.57" y="40" width="1.5" height="14"/><rect class="tick" x="471.46" y="40" width="1.5" height="14"/><rect class="tick" x="637.36" y="40" width="1.5" height="14"/><rect class="tick" x="720.3" y="40" width="1.5" height="14"/></g>
+<text class="mu" x="16" y="70" font-size="11">Updated Nov 30, 2026 · 5:17 AM · 5 phases · click for the full tracker</text>
 </svg>

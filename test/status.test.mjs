@@ -124,6 +124,20 @@ test('status reads nothing but the cache: the scratch remotes are unchanged', as
   assert.equal(execFileSync('git', ['for-each-ref'], { cwd: path.join(w.base, 'me/tracking.git'), encoding: 'utf8' }), before);
 });
 
+test('a scheduled run older than overdueHours is flagged; a recent one is not', async () => {
+  const w = world();
+  const f = await loadFork(manifest(w.root, 'tracking', 'me/tracking', { upstream: 'acme/up', kind: 'tracking', overdueHours: 24 }));
+  const now = new Date('2026-12-01T12:00:00Z');
+  const run = (created) => async () => ({ name: 'mirror', created, conclusion: 'success', url: 'u' });
+  const old = await forkStatus(f, { env: w.env, prs: () => [], runs: run('2026-11-25T12:00:00Z'), now });
+  assert.match(old.problems.join(), /last scheduled run \(mirror\) was 6 days ago: overdue \(limit 24h\)/);
+  assert.match(cells(old).at(-1), /^! /);
+  const fresh = await forkStatus(f, { env: w.env, prs: () => [], runs: run('2026-12-01T06:00:00Z'), now });
+  assert.deepEqual(fresh.problems, []);
+  assert.equal(fresh.lastRunHours, 6);
+  assert.deepEqual((await forkStatus(f, { env: w.env, runs: async () => null, now })).problems, []);
+});
+
 test('formatTable aligns every column but the last', () => {
   assert.deepEqual(formatTable([['a', 'bb', 'x'], ['ccc', 'd', 'yy']]), ['a    bb  x', 'ccc  d   yy']);
 });
@@ -149,8 +163,8 @@ test('CLI: status over several manifests, exit codes, --json', async () => {
   r = run('check', '--manifest', a, '--manifest', bad);
   assert.equal(r.status, 2);
   assert.match(r.stdout, /✓ .*tracking, tracking fork of acme\/up/);
-  assert.equal(run('mirror').status, 3);
+  assert.equal(run('canary').status, 3);
   assert.equal(run('nope').status, 2);
   assert.equal(run('status', 'stray').status, 2);
-  assert.match(run('help').stdout, /mirror .*coming in P1/);
+  assert.match(run('help').stdout, /canary .*coming in P2/);
 });
