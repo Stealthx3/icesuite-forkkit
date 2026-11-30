@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "devkit": "1.0.0",
+  "project": { "name": "icebreaker-client", "title": "IceBreaker", "repo": "Stealthx3/icebreaker-client", "kind": "app" },
+  "plugins": { "icesuite-forkkit": "1.0.0" },
+  "fork": {
+    "upstream": "rommapp/argosy-launcher",
+    "kind": "tracking",
+    "track": "releases",
+    "branches": { "upstream": "upstream", "work": "main" },
+    "reapply": "scripts/desktop/restructure/reapply.sh",
+    "adopt": "review"
+  }
+}

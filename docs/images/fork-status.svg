@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="999" height="196" viewBox="0 0 999 196" role="img" aria-label="Terminal: icesuite fork status prints one line for each of the five IceSuite forks">
+<rect width="999" height="196" rx="10" fill="#03202B"/>
+<rect width="999" height="30" rx="10" fill="#06303f"/><rect y="20" width="999" height="10" fill="#06303f"/>
+<circle cx="18" cy="15" r="5" fill="#2DD7FF" opacity=".5"/><circle cx="36" cy="15" r="5" fill="#2DD7FF" opacity=".35"/><circle cx="54" cy="15" r="5" fill="#2DD7FF" opacity=".2"/>
+<g font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="13" fill="#d6e7ef" xml:space="preserve">
+<text x="20" y="56" fill="#7fd8ff">$ icesuite fork status --manifest examples/forks/…</text>
+<text x="20" y="78">IceBreaker     tracking  adopted v2.31.0     latest v3.1.1  behind 194        mirror v3.1.1                   adoption none</text>
+<text x="20" y="100">IceFin Player  tracking  frozen v2.0.0       latest v2.0.0  behind 0          mirror 3fa72e5 (not a release)  adoption -</text>
+<text x="20" y="122">IceRom         tracking  adopted 5.4.1       latest 5.4.1   behind 0          mirror 5.4.1                    adoption none</text>
+<text x="20" y="144">IceSignal      hard      fork point b008573  latest v7.5.1  behind 1 on main  mirror -                        adoption -</text>
+<text x="20" y="166">IceTome        tracking  adopted v3.5.0      latest v3.5.1  behind 1          mirror upstream: missing        adoption none</text>
+</g></svg>

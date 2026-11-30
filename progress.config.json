@@ -1,0 +1,14 @@
+{
+  "pageTitle": "icesuite-forkkit Progress",
+  "eyebrow": "icesuite-forkkit · one way for the forks to keep up with upstream",
+  "heading": "Road to forkkit 1.0",
+  "plan": "docs/PLAN.md",
+  "out": "docs/progress/index.html",
+  "badge": "docs/progress/progress-bar.svg",
+  "timezone": "America/Los_Angeles",
+  "theme": {
+    "light": { "bg": "#f2f5f7", "surface": "#fcfdfe", "line": "#d3dde4", "brand": "#0A6F99", "brand-soft": "#d6e7ef" },
+    "dark":  { "bg": "#03202B", "surface": "#06303f", "line": "#0d4a60", "brand": "#2DD7FF", "brand-soft": "#0b3e50" }
+  },
+  "fonts": { }
+}

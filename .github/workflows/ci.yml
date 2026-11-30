@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    env:
+      # devkit finds this checkout as the icesuite-forkkit plug-in its own .icesuite.json lists
+      ICESUITE_PLUGIN_PATH: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: Stealthx3/icesuite-devkit@v1.0.0   # installs the pinned devkit, runs icesuite doctor
+      - name: Fork manifests
+        run: icesuite fork check $(printf -- '--manifest %s ' examples/forks/*.icesuite.json)
+      - name: Tests
+        run: npm test
+
+  lint:
+    name: shellcheck and PII scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: Stealthx3/icesuite-devkit@v1.0.0
+        with:
+          doctor: 'false'
+      - name: shellcheck
+        run: shellcheck --severity=warning scripts/*.sh
+      - name: PII scan (working tree)
+        run: icesuite pii scan
+      - name: PII scan (history)
+        run: icesuite pii history
