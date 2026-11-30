@@ -1,0 +1,59 @@
+name: forkkit markers
+
+# Reusable workflow from icesuite-forkkit. Fail when a line added to an upstream file carries no marker.
+# The fork's own workflow sets the schedule (on push and pull_request) and calls this one:
+#
+#   jobs:
+#     markers:
+#       uses: Stealthx3/icesuite-forkkit/.github/workflows/fork-markers.yml@v1.0.0
+#       permissions:
+#         contents: read
+#
+#
+# Everything it does is set in the fork's .icesuite.json (the fork section); forkkit is installed at the
+# version that file pins under "plugins", devkit at its "devkit" pin.
+on:
+  workflow_call:
+    inputs:
+      forkkit-version:
+        description: forkkit version to install instead of the pin in .icesuite.json (rarely needed).
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forkkit-${{ github.repository }}-markers-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  markers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ github.token }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: Stealthx3/icesuite-devkit@v1.0.0
+        with:
+          doctor: 'false'
+      - name: Install forkkit (the pinned version)
+        env:
+          WANT: ${{ inputs.forkkit-version }}
+        run: |
+          v="$WANT"
+          [ -n "$v" ] || v="$(node -p "require('./.icesuite.json').plugins['icesuite-forkkit']")"
+          npm install -g --no-audit --no-fund "https://github.com/Stealthx3/icesuite-forkkit/releases/download/v$v/icesuite-forkkit-$v.tgz"
+          icesuite doctor
+      - name: Fetch the mirror branch
+        run: |
+          b="$(node -p "(require('./.icesuite.json').fork.branches||{}).upstream||'upstream'")"
+          git fetch --quiet origin "+refs/heads/$b:refs/remotes/origin/$b"
+      - name: icesuite fork markers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: icesuite fork markers

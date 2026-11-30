@@ -1,0 +1,86 @@
+name: forkkit mirror
+
+# Reusable workflow from icesuite-forkkit. Move the fork's mirror branch to upstream's newest stable release (fast-forward only); file an issue if it can't.
+# The fork's own workflow sets the schedule (e.g. daily: schedule: - cron: "17 6 * * *") and calls this one:
+#
+#   jobs:
+#     mirror:
+#       uses: Stealthx3/icesuite-forkkit/.github/workflows/fork-mirror.yml@v1.0.0
+#       permissions:
+#         contents: write
+#         issues: write
+#       with: { app-id: ${{ vars.FORKKIT_APP_ID }} }
+#       secrets: { app-private-key: ${{ secrets.FORKKIT_APP_KEY }} }
+#
+# Everything it does is set in the fork's .icesuite.json (the fork section); forkkit is installed at the
+# version that file pins under "plugins", devkit at its "devkit" pin.
+on:
+  workflow_call:
+    inputs:
+      forkkit-version:
+        description: forkkit version to install instead of the pin in .icesuite.json (rarely needed).
+        type: string
+        default: ''
+      app-id:
+        description: The forks' GitHub App id. Without it the run uses the workflow token, whose pushes and pull requests don't start other workflows (so an adoption PR gets no CI).
+        type: string
+        default: ''
+    secrets:
+      app-private-key:
+        description: The GitHub App's private key (a repository secret).
+        required: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: forkkit-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: GitHub App token
+        id: app
+        if: inputs.app-id != ''
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ inputs.app-id }}
+          private-key: ${{ secrets.app-private-key }}
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ steps.app.outputs.token || github.token }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: Stealthx3/icesuite-devkit@v1.0.0
+        with:
+          doctor: 'false'
+      - name: Install forkkit (the pinned version)
+        env:
+          WANT: ${{ inputs.forkkit-version }}
+        run: |
+          v="$WANT"
+          [ -n "$v" ] || v="$(node -p "require('./.icesuite.json').plugins['icesuite-forkkit']")"
+          npm install -g --no-audit --no-fund "https://github.com/Stealthx3/icesuite-forkkit/releases/download/v$v/icesuite-forkkit-$v.tgz"
+          icesuite doctor
+      - name: Commit identity
+        env:
+          SLUG: ${{ steps.app.outputs.app-slug }}
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+        run: |
+          if [ -n "$SLUG" ]; then
+            id="$(gh api "/users/${SLUG}%5Bbot%5D" --jq .id)"
+            echo "FORKKIT_GIT_NAME=${SLUG}[bot]" >> "$GITHUB_ENV"
+            echo "FORKKIT_GIT_EMAIL=${id}+${SLUG}[bot]@users.noreply.github.com" >> "$GITHUB_ENV"
+          else
+            echo "FORKKIT_GIT_NAME=github-actions[bot]" >> "$GITHUB_ENV"
+            echo "FORKKIT_GIT_EMAIL=41898282+github-actions[bot]@users.noreply.github.com" >> "$GITHUB_ENV"
+          fi
+      - name: icesuite fork mirror
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+        run: icesuite fork mirror --apply

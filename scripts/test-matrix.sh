@@ -9,4 +9,5 @@ for n in /opt/node/*/bin/node; do
 done
 mapfile -t files < <(find scripts -name '*.sh')
 if shellcheck --severity=warning "${files[@]}"; then echo "shellcheck: clean"; else status=1; fi
+if python3 -c 'import sys, yaml; [yaml.safe_load(open(f)) for f in sys.argv[1:]]' .github/workflows/*.yml; then echo "workflows: valid YAML"; else status=1; fi
 exit $status

@@ -31,6 +31,7 @@ end of each work unit.
 - Tests: `icesuite lab run 'npm test 2>&1 | tail -n 30'`
 - Both Node versions: `icesuite lab run 'bash scripts/test-matrix.sh'`
 - Gate P0: `icesuite lab run 'bash scripts/gate-p0.sh'`
+- Gate P2: `icesuite lab run 'node scripts/gate-p2-adopt.mjs'`
 - Gate P1: `icesuite lab run 'bash scripts/gate-p1-mirror.sh; node scripts/gate-p1-markers.mjs'`
 
 ## Host exceptions
@@ -39,4 +40,5 @@ None.
 
 ## Log
 
-- 2026-11-30: lab set up (`lab.env`).
+- 2026-11-30: lab set up (`lab.env`); P0 and P1 gates run in the guest.
+- 2026-11-30: paused by the owner before P2's lab run (host was at 3 guests); guest shut down. See `docs/HANDOFF.md`.

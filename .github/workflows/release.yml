@@ -1,0 +1,48 @@
+name: Release
+
+# Runs when the owner pushes a v* tag: tests, scans, packs and publishes the GitHub release with the npm
+# package attached. Repositories install that .tgz (the pin in .icesuite.json picks the version).
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Tag matches package.json
+        run: |
+          v="$(node -p "require('./package.json').version")"
+          [ "$GITHUB_REF_NAME" = "v$v" ] || { echo "tag $GITHUB_REF_NAME but package.json says $v"; exit 1; }
+          grep -q "^## \[$v\]" docs/CHANGELOG.md || { echo "no changelog section for $v"; exit 1; }
+      - uses: Stealthx3/icesuite-devkit@v1.0.0
+        env:
+          ICESUITE_PLUGIN_PATH: ${{ github.workspace }}
+      - name: Tests
+        env:
+          ICESUITE_PLUGIN_PATH: ${{ github.workspace }}
+        run: npm test
+      - name: PII scan (tree and history)
+        run: |
+          icesuite pii scan
+          icesuite pii history
+      - name: Pack
+        run: npm pack
+      - name: Release notes from the changelog
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          awk -v v="$v" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' docs/CHANGELOG.md > notes.md
+          printf '\nInstall: `npm install -g https://github.com/%s/releases/download/%s/icesuite-forkkit-%s.tgz` next to devkit, or pin `"plugins": { "icesuite-forkkit": "%s" }` in `.icesuite.json` and call the reusable workflows at `@%s`.\n' "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$v" "$v" "$GITHUB_REF_NAME" >> notes.md
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "icesuite-forkkit-${GITHUB_REF_NAME#v}.tgz" --title "icesuite-forkkit ${GITHUB_REF_NAME}" --notes-file notes.md --verify-tag

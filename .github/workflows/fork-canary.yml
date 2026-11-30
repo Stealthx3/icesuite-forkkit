@@ -1,0 +1,59 @@
+name: forkkit canary
+
+# Reusable workflow from icesuite-forkkit. Test-merge upstream into the working branch in a throwaway worktree and report conflicts. Pushes nothing.
+# The fork's own workflow sets the schedule (e.g. daily, after mirror) and calls this one:
+#
+#   jobs:
+#     canary:
+#       uses: Stealthx3/icesuite-forkkit/.github/workflows/fork-canary.yml@v1.0.0
+#       permissions:
+#         contents: read
+#
+#
+# Everything it does is set in the fork's .icesuite.json (the fork section); forkkit is installed at the
+# version that file pins under "plugins", devkit at its "devkit" pin.
+on:
+  workflow_call:
+    inputs:
+      forkkit-version:
+        description: forkkit version to install instead of the pin in .icesuite.json (rarely needed).
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forkkit-${{ github.repository }}-canary
+  cancel-in-progress: false
+
+jobs:
+  canary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ github.token }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: Stealthx3/icesuite-devkit@v1.0.0
+        with:
+          doctor: 'false'
+      - name: Install forkkit (the pinned version)
+        env:
+          WANT: ${{ inputs.forkkit-version }}
+        run: |
+          v="$WANT"
+          [ -n "$v" ] || v="$(node -p "require('./.icesuite.json').plugins['icesuite-forkkit']")"
+          npm install -g --no-audit --no-fund "https://github.com/Stealthx3/icesuite-forkkit/releases/download/v$v/icesuite-forkkit-$v.tgz"
+          icesuite doctor
+      - name: Commit identity
+        run: |
+          echo "FORKKIT_GIT_NAME=github-actions[bot]" >> "$GITHUB_ENV"
+          echo "FORKKIT_GIT_EMAIL=41898282+github-actions[bot]@users.noreply.github.com" >> "$GITHUB_ENV"
+      - name: icesuite fork canary
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: icesuite fork canary

@@ -1,16 +1,37 @@
 {
   "schemaVersion": 1,
   "devkit": "1.0.0",
-  "project": { "name": "romm-themeable", "title": "IceRom", "repo": "Stealthx3/romm-themeable", "kind": "app" },
-  "plugins": { "icesuite-forkkit": "1.0.0" },
+  "project": {
+    "name": "romm-themeable",
+    "title": "IceRom",
+    "repo": "Stealthx3/romm-themeable",
+    "kind": "app"
+  },
+  "plugins": {
+    "icesuite-forkkit": "1.0.0"
+  },
   "fork": {
     "upstream": "rommapp/romm",
     "kind": "tracking",
     "track": "releases",
-    "branches": { "upstream": "upstream", "work": "main", "adoptPrefix": "themeable-upstream/" },
+    "branches": {
+      "upstream": "upstream",
+      "work": "main",
+      "adoptPrefix": "themeable-upstream/"
+    },
+    "keepOurs": [
+      "docker-compose.yml"
+    ],
+    "reapply": "cd themeable && node scripts/catalog.mjs && node scripts/example.mjs && echo \"$FORKKIT_TAG\" > ROMM_VERSION && node -e 'const fs=require(\"node:fs\");const p=JSON.parse(fs.readFileSync(\"package.json\",\"utf8\"));p.version=`${Number(p.version.split(\".\")[0])+1}.0.0`;fs.writeFileSync(\"package.json\",JSON.stringify(p,null,2)+\"\\n\")' && sed -i -E \"s/(romm-themeable:|ROMM_VERSION: )[0-9]+\\.[0-9]+\\.[0-9]+[A-Za-z0-9.-]*/\\1$FORKKIT_TAG/g\" ../docker-compose.yml",
     "checks": [
-      { "name": "compatibility", "run": "node themeable/scripts/check-upstream.mjs --report \"$FORKKIT_REPORT_DIR/check.md\"" },
-      { "name": "tests", "run": "npm --prefix themeable test" }
+      {
+        "name": "compatibility",
+        "run": "cd themeable && node scripts/check-upstream.mjs --report \"$FORKKIT_REPORT_DIR/check.md\""
+      },
+      {
+        "name": "tests",
+        "run": "cd themeable && npm test"
+      }
     ],
     "adopt": "auto"
   }
