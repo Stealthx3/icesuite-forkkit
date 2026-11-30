@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "devkit": "1.0.0",
+  "project": { "name": "icetome", "title": "IceTome", "repo": "Stealthx3/icetome", "kind": "app" },
+  "plugins": { "icesuite-forkkit": "1.0.0" },
+  "fork": {
+    "upstream": "grimmory-tools/grimmory",
+    "kind": "tracking",
+    "track": "releases",
+    "branches": { "upstream": "upstream", "work": "develop" },
+    "marker": "ICETOME-HOOK",
+    "exempt": ["README.md"],
+    "adopt": "auto"
+  }
+}

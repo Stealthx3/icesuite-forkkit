@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "devkit": "1.0.0",
+  "project": { "name": "romm-themeable", "title": "IceRom", "repo": "Stealthx3/romm-themeable", "kind": "app" },
+  "plugins": { "icesuite-forkkit": "1.0.0" },
+  "fork": {
+    "upstream": "rommapp/romm",
+    "kind": "tracking",
+    "track": "releases",
+    "branches": { "upstream": "upstream", "work": "main", "adoptPrefix": "themeable-upstream/" },
+    "checks": [
+      { "name": "compatibility", "run": "node themeable/scripts/check-upstream.mjs --report \"$FORKKIT_REPORT_DIR/check.md\"" },
+      { "name": "tests", "run": "npm --prefix themeable test" }
+    ],
+    "adopt": "auto"
+  }
+}

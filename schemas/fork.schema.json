@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Stealthx3/icesuite-forkkit/schemas/fork.schema.json",
+  "title": "The fork section of .icesuite.json (icesuite-forkkit)",
+  "description": "How a fork keeps up with its upstream. Every icesuite fork command and shared workflow reads it. Rules that span fields (a tracking fork follows releases, a hard fork names its fork point) are checked by icesuite fork check.",
+  "type": "object",
+  "required": ["upstream", "kind"],
+  "additionalProperties": false,
+  "properties": {
+    "upstream": {
+      "type": "string",
+      "pattern": "^([A-Za-z0-9-]+/[A-Za-z0-9._-]+|https://[^\\s]+)$",
+      "description": "The upstream repository: GitHub owner/name, or an https URL."
+    },
+    "kind": {
+      "enum": ["tracking", "hard"],
+      "description": "tracking: keeps adopting upstream releases. hard: left at a fork point and only watches upstream."
+    },
+    "track": {
+      "type": "string",
+      "minLength": 1,
+      "default": "releases",
+      "description": "releases (stable tags only, the rule for tracking forks), or for a hard fork the upstream branch it watches."
+    },
+    "tagPattern": {
+      "type": "string",
+      "minLength": 1,
+      "default": "^v?[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "Which upstream tags are stable releases. Pre-releases and odd tags don't match and are skipped."
+    },
+    "frozen": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A release the fork is held on for now (tracking forks): status reports it, mirror and adopt do nothing."
+    },
+    "branches": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "upstream": { "type": "string", "minLength": 1, "default": "upstream", "description": "The fork's branch that mirrors upstream's releases. Never committed to." },
+        "work": { "type": "string", "minLength": 1, "default": "main", "description": "The branch with the fork's own changes." },
+        "adoptPrefix": { "type": "string", "minLength": 1, "default": "forkkit/adopt/", "description": "Adoption pull requests come from <adoptPrefix><tag>." }
+      }
+    },
+    "forkPoint": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{7,40}|[A-Za-z0-9._/-]+)$",
+      "description": "The upstream commit or tag a hard fork left from."
+    },
+    "marker": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9-]*$",
+      "description": "The marker every line added to an upstream file carries, e.g. ICEFIN-HOOK."
+    },
+    "exempt": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Paths (git pathspecs) the marker rule skips, e.g. README.md."
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "run"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "run": { "type": "string", "minLength": 1, "description": "A shell command run from the repository root." }
+        }
+      },
+      "description": "The fork's own checks and build, run in order on an adoption branch."
+    },
+    "reapply": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A command run after merging a release, before the checks, e.g. a restructure script."
+    },
+    "adopt": {
+      "enum": ["auto", "review", "none"],
+      "default": "review",
+      "description": "auto: a green adoption merges itself. review: the pull request waits for a person. none: no adoption."
+    },
+    "watch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "paths": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "topics": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+      },
+      "description": "For hard forks: the upstream paths and topics worth a weekly report."
+    }
+  }
+}

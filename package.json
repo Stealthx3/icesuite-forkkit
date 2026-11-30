@@ -1,0 +1,22 @@
+{
+  "name": "icesuite-forkkit",
+  "version": "0.1.0",
+  "description": "Keep IceSuite forks up with their upstreams: an icesuite-devkit plug-in that adds icesuite fork (status, mirror, canary, adopt, markers, watch) and reusable workflows.",
+  "license": "MIT",
+  "author": "Stealthx3",
+  "homepage": "https://github.com/Stealthx3/icesuite-forkkit#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/Stealthx3/icesuite-forkkit.git" },
+  "bugs": { "url": "https://github.com/Stealthx3/icesuite-forkkit/issues" },
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "bin": { "icesuite-fork": "bin/fork.mjs" },
+  "icesuite": {
+    "commands": { "fork": "bin/fork.mjs" },
+    "sections": { "fork": "schemas/fork.schema.json" }
+  },
+  "files": ["bin/", "lib/", "schemas/", "examples/", "docs/CHANGELOG.md", "LICENSE", "README.md"],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "pii": "icesuite pii scan"
+  }
+}

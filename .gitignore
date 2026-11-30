@@ -1,0 +1,21 @@
+# Dependencies and package output
+node_modules/
+*.tgz
+
+# Per-machine and local files: never committed (PII Redaction Standard)
+machine.json
+.claude/*.local.json
+.lab/
+.env
+.env.*
+!.env.example
+
+# Generated audit reports (written outside the repository by default)
+/audit-report/
+
+# Editors and OS clutter
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

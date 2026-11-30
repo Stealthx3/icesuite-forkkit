@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "devkit": "1.0.0",
+  "project": { "name": "icefin-player", "title": "IceFin Player", "repo": "Stealthx3/icefin-player", "kind": "app" },
+  "plugins": { "icesuite-forkkit": "1.0.0" },
+  "fork": {
+    "upstream": "jellyfin/jellyfin-desktop",
+    "kind": "tracking",
+    "track": "releases",
+    "frozen": "v2.0.0",
+    "branches": { "upstream": "upstream/master", "work": "main" },
+    "marker": "ICEFIN-HOOK",
+    "exempt": ["README.md"],
+    "adopt": "none"
+  }
+}
