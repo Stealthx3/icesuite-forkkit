@@ -81,6 +81,12 @@
       "default": "review",
       "description": "auto: a green adoption merges itself. review: the pull request waits for a person. none: no adoption."
     },
+    "overdueHours": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 48,
+      "description": "status flags the fork when its newest scheduled workflow run is older than this."
+    },
     "watch": {
       "type": "object",
       "additionalProperties": false,

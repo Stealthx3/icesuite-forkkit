@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import http from 'node:http';
 import { execFileSync } from 'node:child_process';
 
 const ENV = { ...process.env, GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.invalid', GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.invalid', GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' };
@@ -37,3 +38,23 @@ export function manifest(dir, name, repo, fork) {
   fs.writeFileSync(file, JSON.stringify({ schemaVersion: 1, devkit: '1.0.0', project: { name, title: name, repo, kind: 'app' }, plugins: { 'icesuite-forkkit': '0.1.0' }, fork }, null, 2));
   return file;
 }
+
+/** A tiny fake API: routes are "METHOD /path" → (body) → [status, json]. Records every request. */
+export async function fakeApi(routes) {
+  const seen = [];
+  const server = http.createServer((req, res) => {
+    let data = '';
+    req.on('data', (c) => { data += c; });
+    req.on('end', () => {
+      const key = `${req.method} ${req.url.split('?')[0]}`;
+      seen.push({ key, url: req.url, auth: req.headers.authorization || null, body: data ? JSON.parse(data) : null });
+      const h = routes[key];
+      const [status, json] = h ? h(data ? JSON.parse(data) : null, req) : [404, { message: 'Not Found' }];
+      res.writeHead(status, { 'content-type': 'application/json' });
+      res.end(JSON.stringify(json));
+    });
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  return { url: `http://127.0.0.1:${server.address().port}`, seen, close: () => new Promise((r) => server.close(r)) };
+}
+
