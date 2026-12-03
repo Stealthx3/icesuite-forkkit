@@ -12,7 +12,7 @@ These ai-assets standards apply, vendored under `docs/standards/`:
 - `docs/standards/PROGRESS-BAR-STANDARD.md` (v1)
 - `docs/standards/PII-REDACTION-STANDARD.md` (v1)
 - `docs/standards/VM-LAB-STANDARD.md` (v1.2)
-- `docs/standards/TOKEN-USAGE-OPTIMIZATION-STANDARD.md` (v1)
+- `docs/standards/TOKEN-USAGE-OPTIMIZATION-STANDARD.md` (v1.3)
 
 ## Rules
 
