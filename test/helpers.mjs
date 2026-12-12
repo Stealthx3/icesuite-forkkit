@@ -27,7 +27,7 @@ export function work(dir) {
 /** Publish a working repo as <base>/<owner>/<name>.git (bare), with filters allowed. Returns the bare path. */
 export function publish(w, base, slug, refspecs = ['+refs/heads/*:refs/heads/*', '+refs/tags/*:refs/tags/*']) {
   const bare = path.join(base, `${slug}.git`);
-  if (!fs.existsSync(bare)) { fs.mkdirSync(path.dirname(bare), { recursive: true }); sh(base, 'init', '-q', '--bare', bare); sh(bare, 'config', 'uploadpack.allowFilter', 'true'); sh(bare, 'config', 'uploadpack.allowAnySHA1InWant', 'true'); }
+  if (!fs.existsSync(bare)) { fs.mkdirSync(path.dirname(bare), { recursive: true }); sh(base, 'init', '-q', '--bare', '-b', 'main', bare); sh(bare, 'config', 'uploadpack.allowFilter', 'true'); sh(bare, 'config', 'uploadpack.allowAnySHA1InWant', 'true'); }
   sh(w.dir, 'push', '-q', '--force', bare, ...refspecs);
   return bare;
 }

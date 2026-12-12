@@ -90,8 +90,8 @@ try {
   console.log('== replay RomM 5.4.1 (adopt: auto)\n' + r.out.trim().replace(new RegExp(S, 'g'), '<scratch>'));
   const got = git(FORK, 'rev-parse', 'themeable-upstream/5.4.1^{tree}');
   const calls = api.seen.map((s) => s.key);
-  const merged = calls.some((k) => / \/pulls\/\d+\/merge$/.test(k));
-  console.log(`\nadoption branch tree ${got}\nreal adoption tree   ${want} (${ADOPTED})\nrequests: ${calls.join(', ')}`);
+  const merged = calls.some((k) => /^PUT \/repos\/[^ ]+\/pulls\/\d+\/merge$/.test(k));
+  console.log(`\nexit code ${r.code}\nadoption branch tree ${got}\nreal adoption tree   ${want} (${ADOPTED})\nrequests: ${calls.join(', ')}`);
   results.push(['replay ends with the same tree', got === want]);
   results.push(['replay is green and merges itself', r.code === 0 && merged]);
 
@@ -104,7 +104,7 @@ try {
   const keys = api.seen.map((s) => s.key);
   const pr = api.seen.find((s) => s.key.endsWith('/pulls') && s.key.startsWith('POST'));
   const issue = api.seen.find((s) => s.key === 'POST /repos/Stealthx3/romm-themeable/issues');
-  console.log(`\nrequests: ${keys.join(', ')}`);
+  console.log(`\nexit code ${r.code}\nrequests: ${keys.join(', ')}`);
   if (pr) console.log(`PR title: ${pr.body.title}`);
   if (issue) console.log(`issue: ${issue.body.title}\n  ${issue.body.body.split('\n')[0]}`);
   results.push(['broken check: exit 1', r.code === 1]);
