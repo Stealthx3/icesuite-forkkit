@@ -7,7 +7,7 @@ import fs from 'node:fs';
 
 const dir = new URL('../.github/workflows/', import.meta.url).pathname;
 const wf = (n) => fs.readFileSync(`${dir}fork-${n}.yml`, 'utf8');
-const WRITES = { mirror: ['contents: write', 'issues: write'], adopt: ['contents: write', 'pull-requests: write', 'issues: write'], canary: ['contents: read'], markers: ['contents: read'] };
+const WRITES = { mirror: ['contents: write', 'issues: write'], adopt: ['contents: write', 'pull-requests: write', 'issues: write'], canary: ['contents: read'], markers: ['contents: read'], watch: ['contents: read', 'issues: write'] };
 
 for (const [name, perms] of Object.entries(WRITES)) {
   test(`fork-${name}.yml`, () => {
@@ -31,7 +31,7 @@ test('mirror and adopt share one lock per fork, so two schedules never race', ()
 
 test('only mirror and adopt take the GitHub App token', () => {
   for (const n of ['mirror', 'adopt']) assert.match(wf(n), /create-github-app-token/);
-  for (const n of ['canary', 'markers']) assert.doesNotMatch(wf(n), /create-github-app-token|app-private-key/);
+  for (const n of ['canary', 'markers', 'watch']) assert.doesNotMatch(wf(n), /create-github-app-token|app-private-key/);
 });
 
 test('fork workflows keep no token in .git/config: checkout has persist-credentials: false', () => {
