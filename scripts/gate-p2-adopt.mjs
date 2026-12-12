@@ -1,7 +1,9 @@
 // Gate P2 (adopt): on a scratch copy of IceRom,
 //   1. adopt replays IceRom's most recent adopted release (RomM 5.4.1) and ends with the same tree as the
 //      real adoption branch (themeable-upstream/5.4.1, commit f88ae0654), and merges itself (adopt: auto);
-//   2. a deliberately broken check leaves the pull request open and files an issue.
+//   2. a deliberately broken check leaves the pull request open and files an issue;
+//   3. (P3 item 3.0) the same replay in two jobs: adopt --prepare with no token, then adopt --publish, ends with
+//      the same tree and merges itself.
 // The scratch copy is a bare clone with main set back to where it was before the adoption. GitHub's API is a
 // local stand-in that records the requests, so no real repository is touched; nothing is pushed to GitHub.
 // Usage: node scripts/gate-p2-adopt.mjs [scratch-dir]
@@ -73,9 +75,10 @@ async function fakeGitHub() {
   return { url: `http://127.0.0.1:${server.address().port}`, seen, close: () => new Promise((r) => server.close(r)) };
 }
 
-const adopt = (m, api) => new Promise((resolve) => {
-  const env = { ...process.env, ICESUITE_PLUGIN_PATH: ROOT, ICESUITE_ROOT: ROOT, FORKKIT_GITHUB_API: api.url, GH_TOKEN: 'scratch-token', CI: '', FORKKIT_GIT_NAME: 'romm-themeable bot', FORKKIT_GIT_EMAIL: '41898282+github-actions[bot]@users.noreply.github.com' };
-  const p = spawn('icesuite', ['fork', 'adopt', '--manifest', m, '--tag', '5.4.1', '--repo', WORK, '--fork-url', `file://${FORK}`, '--apply'], { env, cwd: ROOT });
+const adopt = (m, api, mode = ['--apply'], token = true) => new Promise((resolve) => {
+  const env = { ...process.env, ICESUITE_PLUGIN_PATH: ROOT, ICESUITE_ROOT: ROOT, FORKKIT_GITHUB_API: api.url, GH_TOKEN: token ? 'scratch-token' : '', CI: '', FORKKIT_GIT_NAME: 'romm-themeable bot', FORKKIT_GIT_EMAIL: '41898282+github-actions[bot]@users.noreply.github.com' };
+  if (!token) delete env.GH_TOKEN;
+  const p = spawn('icesuite', ['fork', 'adopt', '--manifest', m, '--tag', '5.4.1', '--repo', WORK, '--fork-url', `file://${FORK}`, ...mode], { env, cwd: ROOT });
   let out = '';
   p.stdout.on('data', (d) => { out += d; }); p.stderr.on('data', (d) => { out += d; });
   p.on('exit', (code) => resolve({ code, out }));
@@ -110,6 +113,25 @@ try {
   results.push(['broken check: exit 1', r.code === 1]);
   results.push(['broken check: PR opened and not merged', !!pr && !keys.some((k) => k.endsWith('/merge'))]);
   results.push(['broken check: issue filed naming the check', !!issue && issue.body.body.includes('deliberately broken')]);
+
+  // 3. Two jobs.
+  reset();
+  api.seen.length = 0;
+  const hand = path.join(S, 'adoption');
+  fs.rmSync(hand, { recursive: true, force: true });
+  const m3 = manifest('split', fork);
+  const prep = await adopt(m3, api, ['--prepare', hand], false);
+  console.log('\n== the same replay in two jobs: --prepare (no token)\n' + prep.out.trim().replace(new RegExp(S, 'g'), '<scratch>'));
+  const afterPrep = api.seen.length;
+  const pushedByPrep = git(FORK, 'for-each-ref', '--format=%(refname)', 'refs/heads/themeable-upstream/');
+  const pub = await adopt(m3, api, ['--publish', hand, '--apply']);
+  console.log('\n== --publish\n' + pub.out.trim().replace(new RegExp(S, 'g'), '<scratch>'));
+  const got3 = git(FORK, 'rev-parse', 'themeable-upstream/5.4.1^{tree}');
+  const calls3 = api.seen.map((x) => x.key);
+  console.log(`\nexit codes ${prep.code}, ${pub.code}\nadoption branch tree ${got3}\nrequests: ${calls3.join(', ')}`);
+  results.push(['two jobs: --prepare makes no requests and pushes nothing', prep.code === 0 && afterPrep === 0 && pushedByPrep === '']);
+  results.push(['two jobs: same tree', got3 === want]);
+  results.push(['two jobs: --publish merges itself', pub.code === 0 && calls3.some((k) => /^PUT \/repos\/[^ ]+\/pulls\/\d+\/merge$/.test(k))]);
 } finally { await api.close(); }
 
 console.log('');

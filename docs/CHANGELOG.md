@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Security
+- adopt's re-apply step and checks run upstream's code, so they never get the fork's write token:
+  - Credentials are removed from their environment.
+  - The workflows check out with `persist-credentials: false`, and adopt refuses a clone that keeps a token.
+  - Pushes go from a fresh bare repository with no hooks and no global config.
+  - The pushed head is fixed before the checks run, and a check that moves HEAD stops the auto-merge.
+- `fork-adopt.yml` runs in two jobs. `check` has no token and runs `adopt --prepare`, which uploads a report and
+  a git bundle. `publish` holds the token and runs `adopt --publish`, which redoes the merge and checks the
+  bundle's parents, tree and head against it before it pushes, opens the pull request and merges. A re-apply
+  commit that touches `.github/` is left for review. In CI, the single-process `adopt --apply` refuses to run.
+- Third-party actions in the workflows are pinned by commit SHA.
+
 ### Added
 - `icesuite fork canary`: test-merges the fork's mirror branch (or upstream's newest stable tag) into the working
   branch in a throwaway worktree and reports conflicts. It pushes nothing and leaves no refs; it's red on a conflict.

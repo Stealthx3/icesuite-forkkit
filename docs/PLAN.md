@@ -27,6 +27,7 @@ Standard).
 - [ ] **2.4** Gate: `adopt` replays IceRom's last adopted release on a scratch copy to the same tree; a broken check leaves the PR open and files an issue
 
 ## Phase 3 — Watch
+- [x] **3.0** `adopt` in two jobs: the checks run in a job with no token and upload a bundle; a trusted job verifies its head and tree, then pushes, opens the PR and merges. Until this lands, no fork adopts through forkkit and no release is tagged
 - [ ] **3.1** `watch`: upstream changes since the fork point, filtered by paths and topics, as a weekly issue
 - [ ] **3.2** Gate: `watch` on IceSignal matches its fork audit for the same range
 

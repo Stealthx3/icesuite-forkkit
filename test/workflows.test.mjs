@@ -49,3 +49,15 @@ test('third-party actions are pinned by full commit sha (our own devkit tag exce
     }
   }
 });
+
+test('adopt runs in two jobs: the check job has no token, only publish does', () => {
+  const y = wf('adopt');
+  const check = /^ {2}check:\n([\s\S]*?)^ {2}publish:/m.exec(y)[1];
+  const publish = y.slice(y.indexOf('\n  publish:'));
+  assert.match(check, /permissions:\n {6}contents: read\n/);
+  assert.match(check, /icesuite fork adopt --prepare/);
+  assert.doesNotMatch(check, /GH_TOKEN|GITHUB_TOKEN|secrets\.|create-github-app-token|github\.token/);
+  assert.match(publish, /needs: check/);
+  assert.match(publish, /icesuite fork adopt --publish "\$RUNNER_TEMP\/adoption" --apply/);
+  assert.doesNotMatch(publish, /--prepare/);
+});
