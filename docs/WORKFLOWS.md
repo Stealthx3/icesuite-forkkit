@@ -8,7 +8,7 @@ the fork's `.icesuite.json`. forkkit is installed at the version pinned under `p
 | Workflow | Runs | Permissions | Token |
 | --- | --- | --- | --- |
 | `fork-mirror.yml` | `icesuite fork mirror --apply` | contents write, issues write | GitHub App |
-| `fork-adopt.yml` | `icesuite fork adopt --apply` (input `tag` for another release) | contents, pull-requests, issues write | GitHub App |
+| `fork-adopt.yml` | job `check`: `icesuite fork adopt --prepare` (input `tag` for another release); job `publish`: `icesuite fork adopt --publish --apply` | `check`: contents read; `publish`: contents, pull-requests, issues write | `check`: none; `publish`: GitHub App |
 | `fork-canary.yml` | `icesuite fork canary` (red on a conflict) | contents read | workflow token |
 | `fork-markers.yml` | `icesuite fork markers` (red on an unmarked line) | contents read | workflow token |
 
@@ -87,8 +87,30 @@ credentials:
 - What gets pushed is fixed before the checks run, so a check's commits are never part of the adoption. A
   check that moves HEAD also stops the auto-merge.
 
-What's left: the checks still run in the same job as the push and the API calls. On a GitHub-hosted runner,
-code with root access can leave a process behind that reads the token from the job's later steps.
+### Two jobs
+
+The re-apply step and the checks never share a job with the token. `fork-adopt.yml` runs two jobs:
+
+- `check` has contents read and no token at all, and `adopt --prepare` refuses to run with one. It merges,
+  re-applies and checks. Then it uploads `adoption.json`, the outcome, and `adoption.bundle`, the adoption
+  commits on top of the working branch.
+- `publish` holds the token and runs no upstream code. `adopt --publish` treats the artifact as untrusted. It:
+  - reads the release and the working branch from upstream and the fork itself;
+  - redoes the merge (merging runs no code) and keeps only report fields of the expected shape;
+  - checks that the bundle holds exactly that merge, with the same parents and the same tree, plus at most one
+    re-apply commit;
+  - checks that the head and tree match the report.
+
+  Any mismatch fails the job. If the working branch moved in the meantime, publish does nothing and the next run
+  adopts on the new head. A re-apply commit that touches `.github/` is pushed but left for review.
+
+What publish can't check is whether the checks really passed. That result comes from the job that ran
+upstream's code. Code able to forge it could just as well make its own tests pass, so trusting the report gives
+upstream nothing that `adopt: auto` doesn't already give it. It never gets the token, and it can't change files
+beyond what the merge and the re-apply step produce. Adoption commits are made in the `check` job as
+`github-actions[bot]`; the App opens and merges the pull request.
+
+In CI, the single-process form (`adopt --apply` without `--prepare` or `--publish`) refuses to run.
 
 Third-party actions are pinned by full commit SHA. Our own `Stealthx3/icesuite-devkit@v1.0.0` is pinned by
 tag.

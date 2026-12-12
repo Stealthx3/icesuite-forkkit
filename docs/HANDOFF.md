@@ -1,17 +1,19 @@
-# Handoff — 11 Dec 2026
-
-Work resumed on 11 Dec after the owner's pause (30 Nov – 11 Dec).
+# Handoff — 12 Dec 2026
 
 ## Where it stands
 
-- **P0** (PR #1) and **P1** (PR #2) are merged; their gates are recorded in `docs/gates/P0.md` and `P1.md` and
-  wait for the owner at sitting 2.
-- **P2** (canary, adopt, reusable workflows) ran in the lab guest on 11 Dec: 67/67 tests on Node 22 and 24, and the
-  adopt gate passed (`docs/gates/P2.md`). It is in a PR from `feat/p2-canary-adopt`; the gate waits for the owner.
+- **P0–P2** are merged (PRs #1, #2, #4). Their gates are recorded in `docs/gates/P0.md`, `P1.md` and `P2.md`
+  and wait for the owner. P2 is item 20 in the sitting queue.
+- **P3**: item 3.0, adopt in two jobs (`adopt --prepare` with no token, then `adopt --publish` with the token),
+  is done on branch `feat/p3-adopt-split`, which is in a PR. The evidence is in `docs/gates/P3.md`.
+- **Hold:** until 3.0 merges, no fork adopts through forkkit and no forkkit release is tagged (coordinating
+  session, 11 Dec).
 - The lab guest `lab-icesuite-forkkit-main` is shut down.
 
 ## Next
 
-1. After the P2 PR merges: **P3** — `icesuite fork watch` for hard forks (what upstream changed since the fork
-   point, as a report and an issue), and its gate against IceSignal's fork audit.
-2. Then **P4** — rollout PRs and the 1.0 tag (the tag waits for the owner).
+1. **3.1**: `icesuite fork watch` for hard forks. It reports upstream changes since the fork point, filtered by
+   paths and topics, as a weekly issue. Effort is back to medium for this.
+2. **3.2** is the P3 gate: `watch` on IceSignal matches its fork audit for the same range. The fork is read
+   through a scratch copy in the guest.
+3. Then **P4**: rollout PRs; the 1.0 tag waits for the owner.

@@ -240,3 +240,103 @@ test('the push ignores hooks and config a check planted in the clone', async () 
   assert.ok(branches(w).includes('forkkit/adopt/v1.1.0'), r.out); // pushed to the real fork
   assert.ok(!fs.existsSync(hooked), 'a planted pre-push hook ran');
 });
+
+// adopt in two jobs: --prepare (no token, runs upstream's code) hands a report and bundle to --publish.
+const prepDir = (w) => path.join(w.root, 'adoption');
+const readRep = (w) => JSON.parse(fs.readFileSync(path.join(prepDir(w), 'adoption.json'), 'utf8'));
+const writeRep = (w, r) => fs.writeFileSync(path.join(prepDir(w), 'adoption.json'), JSON.stringify(r));
+const green = { adopt: 'auto', checks: [pass] };
+
+test('two jobs: --prepare pushes and asks nothing; --publish delivers the same adoption', async () => {
+  const w = world();
+  const p = await run(w, green, { prepare: prepDir(w) });
+  assert.equal(p.code, 0, p.out);
+  assert.deepEqual(p.calls, []);
+  assert.deepEqual(branches(w), ['main']);
+  const rep = readRep(w);
+  assert.equal(rep.state, 'ready');
+  assert.ok(fs.existsSync(path.join(prepDir(w), 'adoption.bundle')));
+  const q = await run(w, green, { publish: prepDir(w) });
+  assert.equal(q.code, 0, q.out);
+  assert.deepEqual(q.calls.map((c) => c[0]), ['pr', 'merge']);
+  assert.equal(sh(w.bare, 'rev-parse', 'forkkit/adopt/v1.1.0'), rep.o.head);
+  assert.equal(q.calls[1][3], rep.o.head);
+});
+
+test('--prepare refuses to run with a token; in CI the single-process form refuses --apply', async () => {
+  const w = world();
+  w.env = { ...w.env, GH_TOKEN: 'tok' };
+  await assert.rejects(run(w, green, { prepare: prepDir(w) }), /gets no token \(found GH_TOKEN\)/);
+  w.env = { ...w.env, GH_TOKEN: '', CI: 'true' };
+  await assert.rejects(run(w, green, {}), /runs as --prepare/);
+  assert.deepEqual(branches(w), ['main']);
+});
+
+test('--publish refuses a report that names another tree, another fork or an unknown check', async () => {
+  for (const [edit, why] of [
+    [(r) => { r.o.tree = 'f'.repeat(40); }, /tree is not the one the report names/],
+    [(r) => { r.fork = 'someone/else'; }, /not me\/fork/],
+    [(r) => { r.o.checks[0].name = 'other'; }, /check 1 is not "ok"/],
+    [(r) => { r.o.checks[0].status = 'passed'; }, /is "passed"/],
+  ]) {
+    const w = world();
+    await run(w, green, { prepare: prepDir(w) });
+    const r = readRep(w); edit(r); writeRep(w, r);
+    const q = run(w, green, { publish: prepDir(w) });
+    await assert.rejects(q, why);
+    assert.deepEqual(branches(w), ['main']);
+  }
+});
+
+test('--publish refuses a forged bundle: a merge whose tree is not the one it gets from the same merge', async () => {
+  const w = world();
+  await run(w, green, { prepare: prepDir(w) });
+  const r = readRep(w);
+  const forged = sh(w.clone, 'commit-tree', `${r.work}^{tree}`, '-p', r.work, '-p', r.tagSha, '-m', 'forged');
+  sh(w.clone, 'update-ref', 'refs/forkkit/adoption', forged);
+  sh(w.clone, 'bundle', 'create', '-q', path.join(prepDir(w), 'adoption.bundle'), 'refs/forkkit/adoption', `^${r.work}`);
+  r.o.head = forged; r.o.tree = sh(w.clone, 'rev-parse', `${forged}^{tree}`); writeRep(w, r);
+  await assert.rejects(run(w, green, { publish: prepDir(w) }), /does not have the tree this job got/);
+  assert.deepEqual(branches(w), ['main']);
+});
+
+test('--publish refuses extra commits in the bundle beyond one re-apply commit', async () => {
+  const w = world();
+  await run(w, green, { prepare: prepDir(w) });
+  const r = readRep(w);
+  const extra = sh(w.clone, 'commit-tree', `${r.o.head}^{tree}`, '-p', r.o.head, '-m', 'extra');
+  sh(w.clone, 'update-ref', 'refs/forkkit/adoption', extra);
+  sh(w.clone, 'bundle', 'create', '-q', path.join(prepDir(w), 'adoption.bundle'), 'refs/forkkit/adoption', `^${r.work}`);
+  r.o.head = extra; writeRep(w, r);
+  await assert.rejects(run(w, green, { publish: prepDir(w) }), /not a merge of main/);
+});
+
+test('a re-apply commit that changes .github/ is pushed but left for review', async () => {
+  const w = world();
+  const fork = { ...green, reapply: 'mkdir -p .github/workflows && echo "on: push" > .github/workflows/new.yml' };
+  await run(w, fork, { prepare: prepDir(w) });
+  const q = await run(w, fork, { publish: prepDir(w) });
+  assert.equal(q.code, 0, q.out);
+  assert.deepEqual(q.calls.map((c) => c[0]), ['pr']);
+  assert.match(q.out, /re-apply commit changes \.github\/workflows\/new\.yml/);
+});
+
+test('--publish does nothing when the working branch moved after the checks ran', async () => {
+  const w = world();
+  await run(w, green, { prepare: prepDir(w) });
+  fs.writeFileSync(path.join(w.clone, 'later.txt'), 'later\n');
+  sh(w.clone, 'add', '-A'); sh(w.clone, 'commit', '-q', '-m', 'later'); sh(w.clone, 'push', '-q', 'origin', 'HEAD:main');
+  const q = await run(w, green, { publish: prepDir(w) });
+  assert.equal(q.code, 0, q.out);
+  assert.deepEqual(q.calls, []);
+  assert.match(q.out, /moved since the checks ran/);
+});
+
+test('a conflict found by --prepare is confirmed by --publish, which files the issue', async () => {
+  const w = world({ conflict: true });
+  await run(w, green, { prepare: prepDir(w) });
+  assert.equal(readRep(w).state, 'conflict');
+  const q = await run(w, green, { publish: prepDir(w) });
+  assert.equal(q.code, 1);
+  assert.deepEqual(q.calls.map((c) => c[0]), ['issue']);
+});

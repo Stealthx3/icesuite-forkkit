@@ -54,7 +54,8 @@ The 80% weekly headroom and 70% tight-week rules apply after the owner's 2–9 D
 
 ## Log
 - 2026-12-03 — adopted v1.3
+- 2026-12-11 — P2 resumed and run in the lab; PR #4 merged. Slide: medium → high for the review fix (adopt's checks could read the write token; safety-rule code)
+- 2026-12-11 — P3 opens with 3.0, adopt's two-job split, at high (same reason); back to medium for `watch` (3.1, 3.2)
 
 ## Handoff
-Paused by the owner on 30 Nov partway into P2; this plan was added on 3 Dec as a one-off task during the pause.
-Next when work resumes: the P2 lab run on `feat/p2-canary-adopt` (see that branch's docs/HANDOFF.md).
+Work resumed on 11 Dec. P2 is merged; its gate waits for the owner. Current: P3 (see docs/HANDOFF.md).
