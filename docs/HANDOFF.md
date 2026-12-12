@@ -2,17 +2,26 @@
 
 ## Where it stands
 
-- **P0–P2** are merged (PRs #1, #2, #4). Their gates are recorded in `docs/gates/P0.md`, `P1.md` and `P2.md`
-  and wait for the owner. P2 is item 20 in the sitting queue.
-- **P3**: item 3.0, adopt in two jobs (`adopt --prepare` with no token, then `adopt --publish` with the token),
-  is merged (PR #5). The evidence is in `docs/gates/P3.md`. With that, the hold the coordinating session set on
-  11 Dec (no fork adopts through forkkit, no release is tagged) is met. Tags still wait for the owner.
-- **3.1** (`watch`) is in a PR from `feat/p3-watch`. Lab: 89/89 tests pass. A dry run against MonitoRSS found 9
-  commits since IceSignal's fork point, all in `services/`.
+- **P0–P3** are merged (PRs #1, #2, #4, #5, #6). Their gates are recorded in `docs/gates/P0.md`–`P3.md` and wait
+  for the owner. P2 is sitting-queue item 20 and P3 is item 21. forkkit stays untagged until the owner accepts
+  them.
+- **P4, rollout** (12 Dec):
+  - forkkit PR #7: adopt's check job takes `node-version` and `java-version`. IceTome needs Node 26 and Java 25.
+  - IceTome draft: Stealthx3/icetome#2, with mirror, canary and adopt (auto, with backend and frontend checks)
+    and markers.
+  - IceSignal draft: Stealthx3/IceSignal#1, with a weekly watch and a `.gitignore` exception for the manifest.
+  - Both are drafts because `@v1.0.0` doesn't resolve until the owner tags forkkit. Their commits were made
+    through the GitHub API, with no local clone (sitting-queue row 9). Each was checked first with forkkit in a
+    scratch clone in the lab guest, and the clones were deleted.
+  - The requests to IceBreaker (mirror, canary, adopt in review mode) and IceFin Player (markers and canary on
+    the shared workflows) went to the coordinating session for those repositories' own sessions, in the shared
+    note `forkkit-p4-requests.md`.
 - The lab guest `lab-icesuite-forkkit-main` is shut down.
 
 ## Next
 
-1. **3.2**, the P3 gate, passed on 12 Dec and is recorded in `docs/gates/P3.md`. It waits for the owner. The
-   scratch clones of IceSignal and MonitoRSS were deleted.
-2. Then **P4**: rollout PRs; the 1.0 tag waits for the owner.
+1. Owner: accept the P2 and P3 gates, tag forkkit v1.0.0 (the release workflow publishes the `.tgz` the shared
+   workflows install), and create the GitHub App.
+2. Then mark icetome#2 and IceSignal#1 ready. In IceTome, merge `upstream.yml` and let `mirror` run once before
+   relying on `markers`.
+3. **4.2**, the P4 gate: each fork's first scheduled run succeeds, or fails only on a real upstream conflict.
