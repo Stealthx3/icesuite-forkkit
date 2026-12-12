@@ -13,7 +13,6 @@
 
 ## Next
 
-1. **3.2** is the P3 gate: `watch` on IceSignal matches its fork audit for the same range. The fork is read
-   through a scratch copy in the guest. Waiting on the coordinating session: may forkkit read IceSignal (its
-   fork audit) while sitting-queue row 9, the clones, is open?
+1. **3.2**, the P3 gate, passed on 12 Dec and is recorded in `docs/gates/P3.md`. It waits for the owner. The
+   scratch clones of IceSignal and MonitoRSS were deleted.
 2. Then **P4**: rollout PRs; the 1.0 tag waits for the owner.
