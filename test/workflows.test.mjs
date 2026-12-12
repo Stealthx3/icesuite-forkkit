@@ -61,3 +61,13 @@ test('adopt runs in two jobs: the check job has no token, only publish does', ()
   assert.match(publish, /icesuite fork adopt --publish "\$RUNNER_TEMP\/adoption" --apply/);
   assert.doesNotMatch(publish, /--prepare/);
 });
+
+test('adopt\'s check job takes the checks\' toolchain as inputs (Node, optionally a JDK); publish keeps its own', () => {
+  const y = wf('adopt');
+  assert.match(y, /node-version:\n {8}description:[^\n]+\n {8}type: string\n {8}default: '24'/);
+  assert.match(y, /java-version:\n {8}description:[^\n]+\n {8}type: string\n {8}default: ''/);
+  const check = /^ {2}check:\n([\s\S]*?)^ {2}publish:/m.exec(y)[1];
+  assert.match(check, /node-version: \$\{\{ inputs\.node-version \}\}/);
+  assert.match(check, /setup-java@[0-9a-f]{40} # v\S+\n {8}if: inputs\.java-version != ''/);
+  assert.doesNotMatch(y.slice(y.indexOf('\n  publish:')), /inputs\.(node|java)-version/);
+});
