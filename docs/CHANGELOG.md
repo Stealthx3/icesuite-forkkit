@@ -3,6 +3,17 @@
 ## Unreleased
 
 ### Added
+- `icesuite fork canary`: test-merges the fork's mirror branch (or upstream's newest stable tag) into the working
+  branch in a throwaway worktree and reports conflicts. It pushes nothing and leaves no refs; it's red on a conflict.
+- `icesuite fork adopt`: merges a stable release into the working branch (a merge commit) in a throwaway worktree,
+  resolves `keepOurs` files, runs `reapply` and commits what it changes, runs each check, then pushes the
+  adoption branch and opens a pull request with the report. It merges only when `adopt` is `auto` and every step
+  explicitly passed; with no checks, or any step that failed or didn't run, the PR stays open. A red adoption
+  files an issue naming the failing step; a merge conflict files an issue naming the files and opens no PR.
+  `--tag` adopts a stable release other than the newest.
+- Reusable workflows `fork-mirror.yml`, `fork-adopt.yml`, `fork-canary.yml` and `fork-markers.yml`
+  ([docs/WORKFLOWS.md](WORKFLOWS.md)), and a release workflow.
+- New `keepOurs` field in the fork section.
 - `icesuite fork mirror`: moves the fork's mirror branch to upstream's newest stable tag. It creates the branch
   if it's missing, fast-forwards it, and leaves it alone when it already contains the release. When the branch
   has diverged, it refuses and files an issue (or comments on the open one). The push is never forced.

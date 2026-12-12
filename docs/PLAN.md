@@ -21,9 +21,9 @@ Standard).
 - [ ] **1.4** Gate: `markers` matches `hook-count.sh` on IceFin Player's last 20 commits; `mirror` on a scratch copy of IceBreaker lands on upstream's latest tag
 
 ## Phase 2 — Canary, adopt, reusable workflows
-- [ ] **2.1** `canary`: test-merge in a throwaway branch, report conflicts
-- [ ] **2.2** `adopt`: merge a release, re-apply, checks, pull request; merge when green where the manifest allows; an issue when red
-- [ ] **2.3** Reusable workflows for mirror, canary, adopt and markers
+- [x] **2.1** `canary`: test-merge in a throwaway branch, report conflicts
+- [x] **2.2** `adopt`: merge a release, re-apply, checks, pull request; merge when green where the manifest allows; an issue when red
+- [x] **2.3** Reusable workflows for mirror, canary, adopt and markers
 - [ ] **2.4** Gate: `adopt` replays IceRom's last adopted release on a scratch copy to the same tree; a broken check leaves the PR open and files an issue
 
 ## Phase 3 — Watch

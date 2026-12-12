@@ -66,15 +66,21 @@
         "additionalProperties": false,
         "properties": {
           "name": { "type": "string", "minLength": 1 },
-          "run": { "type": "string", "minLength": 1, "description": "A shell command run from the repository root." }
+          "run": { "type": "string", "minLength": 1, "description": "A shell command run from the repository root. Exit 0 is a pass; anything else fails. FORKKIT_TAG, FORKKIT_UPSTREAM and FORKKIT_REPORT_DIR (Markdown files there go into the pull request) are set." }
         }
       },
       "description": "The fork's own checks and build, run in order on an adoption branch."
     },
+    "keepOurs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Files where a merge conflict always resolves to the fork's side (e.g. IceRom's root docker-compose.yml)."
+    },
     "reapply": {
       "type": "string",
       "minLength": 1,
-      "description": "A command run after merging a release, before the checks, e.g. a restructure script."
+      "description": "A shell command run after merging a release, before the checks (e.g. a restructure script, or version bumps). FORKKIT_TAG and FORKKIT_UPSTREAM are set; what it changes is committed to the adoption branch."
     },
     "adopt": {
       "enum": ["auto", "review", "none"],

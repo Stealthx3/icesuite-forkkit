@@ -163,8 +163,8 @@ test('CLI: status over several manifests, exit codes, --json', async () => {
   r = run('check', '--manifest', a, '--manifest', bad);
   assert.equal(r.status, 2);
   assert.match(r.stdout, /✓ .*tracking, tracking fork of acme\/up/);
-  assert.equal(run('canary').status, 3);
+  assert.equal(run('watch').status, 3);
   assert.equal(run('nope').status, 2);
   assert.equal(run('status', 'stray').status, 2);
-  assert.match(run('help').stdout, /canary .*coming in P2/);
+  assert.match(run('help').stdout, /watch .*coming in P3/);
 });

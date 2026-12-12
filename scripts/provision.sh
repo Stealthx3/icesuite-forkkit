@@ -6,7 +6,7 @@ set -euo pipefail
 NODE_MAJORS="${NODE_MAJORS:-22 24}"
 PREFIX=/opt/node
 sudo apt-get update -qq
-sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq shellcheck rsync git curl xz-utils ca-certificates >/dev/null
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq shellcheck rsync git curl python3-yaml xz-utils ca-certificates >/dev/null
 arch=$(dpkg --print-architecture); case "$arch" in amd64) arch=x64 ;; arm64) arch=arm64 ;; esac
 for major in $NODE_MAJORS; do
   if [ -x "$PREFIX/$major/bin/node" ]; then echo "node $major: $("$PREFIX/$major/bin/node" --version) (present)"; continue; fi
