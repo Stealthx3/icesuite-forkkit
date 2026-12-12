@@ -64,8 +64,31 @@ Only when all of these hold. Anything short of an explicit pass leaves the pull 
 - the merge was clean (after `keepOurs`);
 - the `reapply` step, if any, exited 0;
 - there is at least one check;
-- every check exited 0.
+- every check exited 0;
+- no check moved HEAD.
 
 With no checks, nothing is known to be green, so the pull request is left for review. A failed step leaves it
 open and files an issue that names the step. The merge uses a merge commit, and only at the exact head that
 was checked.
+
+## Upstream's code never gets the token
+
+The `reapply` step and the checks run upstream's code (`npm test` on the new release, say), so they get no
+credentials:
+
+- Their environment has no `GH_TOKEN`, `GITHUB_TOKEN`, `ACTIONS_RUNTIME_*` or `ACTIONS_ID_TOKEN_REQUEST_*`
+  variables. It also has nothing whose name ends in `TOKEN`, `SECRET`, `PASSWORD`, `_KEY` or `CREDENTIALS`,
+  and no `GIT_CONFIG_*` variables.
+- The workflows check out with `persist-credentials: false`, so `.git/config` holds no token. adopt refuses to
+  run in a clone whose config has an `http.*.extraheader`.
+- Pushes go from a fresh bare repository that borrows the clone's objects. That repository reads no global or
+  system config and runs no hooks. The token goes to that one push as a header passed through the environment.
+  A hook or setting that a check plants in the clone, or in the user's git config, never sees the token.
+- What gets pushed is fixed before the checks run, so a check's commits are never part of the adoption. A
+  check that moves HEAD also stops the auto-merge.
+
+What's left: the checks still run in the same job as the push and the API calls. On a GitHub-hosted runner,
+code with root access can leave a process behind that reads the token from the job's later steps.
+
+Third-party actions are pinned by full commit SHA. Our own `Stealthx3/icesuite-devkit@v1.0.0` is pinned by
+tag.

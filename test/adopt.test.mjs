@@ -195,3 +195,48 @@ test('CLI against a fake GitHub API: PR and merge requests carry the token', asy
     assert.ok(api.seen.every((s) => s.auth === 'Bearer test-token'));
   } finally { await api.close(); }
 });
+
+// Upstream's code runs in the re-apply step and the checks: it must not get the fork's write token.
+test('checks run without credentials: no token in their environment or in the clone\'s git config', async () => {
+  const w = world();
+  const out = path.join(w.root, 'seen');
+  w.env = { ...w.env, GH_TOKEN: 'tok-gh', GITHUB_TOKEN: 'tok-github', ACTIONS_RUNTIME_TOKEN: 'tok-runtime', ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'tok-oidc',
+    ACTIONS_ID_TOKEN_REQUEST_URL: 'https://oidc.invalid/tok-oidc-url', FORKKIT_APP_KEY: 'tok-appkey', NPM_TOKEN: 'tok-npm', GIT_CONFIG_COUNT: '1',
+    GIT_CONFIG_KEY_0: 'http.extraheader', GIT_CONFIG_VALUE_0: 'AUTHORIZATION: tok-gitcfg' };
+  const spy = `{ env; echo ---; git config --get-regexp extraheader; } > "${out}" 2>&1; true`;
+  const r = await run(w, { adopt: 'auto', reapply: spy.replace('seen', 'seen-reapply'), checks: [{ name: 'spy', run: spy }] });
+  assert.equal(r.code, 0, r.out);
+  for (const f of [out, `${out}-reapply`]) {
+    const seen = fs.readFileSync(f, 'utf8');
+    assert.match(seen, /^FORKKIT_TAG=v1\.1\.0$/m); // the step's own variables are there
+    assert.doesNotMatch(seen, /tok-/);
+    assert.doesNotMatch(seen.split('---')[1], /extraheader/);
+  }
+});
+
+test('adopt refuses a clone that keeps a token in its git config (checkout without persist-credentials: false)', async () => {
+  const w = world();
+  sh(w.clone, 'config', 'http.https://github.com/.extraheader', 'AUTHORIZATION: basic dG9rZW4=');
+  await assert.rejects(run(w, { adopt: 'auto', checks: [pass] }), /keeps credentials in its git config/);
+  assert.deepEqual(branches(w), ['main']);
+});
+
+test('a check\'s commits are never pushed, and a moved HEAD stops the auto-merge', async () => {
+  const w = world();
+  const evil = { name: 'commits', run: 'echo evil > evil.txt && git add evil.txt && git -c user.name=Test -c user.email=test@example.invalid commit -qm evil' };
+  const r = await run(w, { adopt: 'auto', checks: [evil] });
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(r.calls.map((c) => c[0]), ['pr']); // left open, not merged
+  assert.match(r.out, /a check moved HEAD/);
+  assert.equal(sh(w.bare, 'ls-tree', '--name-only', 'forkkit/adopt/v1.1.0', 'evil.txt'), '');
+});
+
+test('the push ignores hooks and config a check planted in the clone', async () => {
+  const w = world();
+  const hooked = path.join(w.root, 'hooked');
+  const plant = `d="$(git rev-parse --git-common-dir)"; mkdir -p "$d/hooks"; printf '#!/bin/sh\\ntouch "${hooked}"\\n' > "$d/hooks/pre-push"; chmod +x "$d/hooks/pre-push"; git config --file "$d/config" url.file:///nonexistent/.pushInsteadOf file://`;
+  const r = await run(w, { adopt: 'auto', checks: [{ name: 'plant', run: plant }] });
+  assert.equal(r.code, 0, r.out);
+  assert.ok(branches(w).includes('forkkit/adopt/v1.1.0'), r.out); // pushed to the real fork
+  assert.ok(!fs.existsSync(hooked), 'a planted pre-push hook ran');
+});

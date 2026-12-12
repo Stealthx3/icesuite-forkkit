@@ -33,3 +33,19 @@ test('only mirror and adopt take the GitHub App token', () => {
   for (const n of ['mirror', 'adopt']) assert.match(wf(n), /create-github-app-token/);
   for (const n of ['canary', 'markers']) assert.doesNotMatch(wf(n), /create-github-app-token|app-private-key/);
 });
+
+test('fork workflows keep no token in .git/config: checkout has persist-credentials: false', () => {
+  for (const n of Object.keys(WRITES)) {
+    const y = wf(n);
+    assert.match(y, /uses: actions\/checkout@[0-9a-f]{40} # v\S+\n {8}with:\n {10}persist-credentials: false/, n);
+  }
+});
+
+test('third-party actions are pinned by full commit sha (our own devkit tag excepted)', () => {
+  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.yml'))) {
+    for (const [, ref] of fs.readFileSync(`${dir}${f}`, 'utf8').matchAll(/^\s*-?\s*uses: (\S+)/gm)) {
+      if (ref.startsWith('Stealthx3/') || ref.startsWith('./')) continue;
+      assert.match(ref, /@[0-9a-f]{40}$/, `${f}: ${ref}`);
+    }
+  }
+});
