@@ -11,6 +11,7 @@ the fork's `.icesuite.json`. forkkit is installed at the version pinned under `p
 | `fork-adopt.yml` | job `check`: `icesuite fork adopt --prepare` (input `tag` for another release); job `publish`: `icesuite fork adopt --publish --apply` | `check`: contents read; `publish`: contents, pull-requests, issues write | `check`: none; `publish`: GitHub App |
 | `fork-canary.yml` | `icesuite fork canary` (red on a conflict) | contents read | workflow token |
 | `fork-markers.yml` | `icesuite fork markers` (red on an unmarked line) | contents read | workflow token |
+| `fork-watch.yml` | `icesuite fork watch --apply` (hard forks, weekly: a standing issue of upstream changes) | contents read, issues write | workflow token |
 
 `fork-mirror.yml` and `fork-adopt.yml` share the concurrency group `forkkit-<repository>`, so one fork never runs
 two of them at once.
@@ -47,6 +48,24 @@ jobs:
     uses: Stealthx3/icesuite-forkkit/.github/workflows/fork-markers.yml@v1.0.0
     permissions: { contents: read }
 ```
+
+```yaml
+# .github/workflows/watch.yml (a hard fork)
+name: watch
+on:
+  schedule:
+    - cron: "23 7 * * 1"
+  workflow_dispatch:
+jobs:
+  watch:
+    uses: Stealthx3/icesuite-forkkit/.github/workflows/fork-watch.yml@v1.0.0
+    permissions: { contents: read, issues: write }
+```
+
+`watch` keeps one open issue per fork, titled `forkkit watch: upstream changes in <upstream>`. Each week it
+comments with what is new since the last report: the issue carries a mark of the upstream commit the report
+went up to. Close the issue when you've ported what you wanted. The next report opens a new one and still
+starts from the last mark.
 
 ## The GitHub App
 

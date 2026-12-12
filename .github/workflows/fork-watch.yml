@@ -1,0 +1,56 @@
+name: forkkit watch
+
+# Reusable workflow from icesuite-forkkit. For a hard fork: report what upstream changed since the fork point (or the last report) in the paths and topics the fork watches, as a standing issue. Merges nothing.
+# The fork's own workflow sets the schedule (weekly, e.g. schedule: - cron: "23 7 * * 1") and calls this one:
+#
+#   jobs:
+#     watch:
+#       uses: Stealthx3/icesuite-forkkit/.github/workflows/fork-watch.yml@v1.0.0
+#       permissions:
+#         contents: read
+#         issues: write
+#
+# Everything it does is set in the fork's .icesuite.json (the fork section); forkkit is installed at the
+# version that file pins under "plugins", devkit at its "devkit" pin. watch reads upstream's history and file
+# names only; it runs no upstream code.
+on:
+  workflow_call:
+    inputs:
+      forkkit-version:
+        description: forkkit version to install instead of the pin in .icesuite.json (rarely needed).
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: forkkit-${{ github.repository }}-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false   # no token left in .git/config for the code the job runs
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - uses: Stealthx3/icesuite-devkit@v1.0.0
+        with:
+          doctor: 'false'
+      - name: Install forkkit (the pinned version)
+        env:
+          WANT: ${{ inputs.forkkit-version }}
+        run: |
+          v="$WANT"
+          [ -n "$v" ] || v="$(node -p "require('./.icesuite.json').plugins['icesuite-forkkit']")"
+          npm install -g --no-audit --no-fund "https://github.com/Stealthx3/icesuite-forkkit/releases/download/v$v/icesuite-forkkit-$v.tgz"
+          icesuite doctor
+      - name: icesuite fork watch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: icesuite fork watch --apply

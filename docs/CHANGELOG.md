@@ -15,6 +15,13 @@
 - Third-party actions in the workflows are pinned by commit SHA.
 
 ### Added
+- `icesuite fork watch`, for hard forks. It lists the upstream commits since the fork point, leaving out merges,
+  that touch a watched path or mention a watched topic, either in the commit message or in a file path.
+  - `--base` and `--head` set the range. `--json` prints the report, and a step summary is written in CI.
+  - `--apply` keeps one standing issue per fork and comments each week with what is new. The issue carries a
+    mark of the upstream commit the report went up to, so the next run starts there.
+  - Upstream is read into a cache with trees but no file contents. No upstream code runs.
+  - A reusable `fork-watch.yml` runs it weekly with contents read and issues write.
 - `icesuite fork canary`: test-merges the fork's mirror branch (or upstream's newest stable tag) into the working
   branch in a throwaway worktree and reports conflicts. It pushes nothing and leaves no refs; it's red on a conflict.
 - `icesuite fork adopt`: merges a stable release into the working branch (a merge commit) in a throwaway worktree,
