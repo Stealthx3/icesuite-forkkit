@@ -129,6 +129,10 @@ upstream nothing that `adopt: auto` doesn't already give it. It never gets the t
 beyond what the merge and the re-apply step produce. Adoption commits are made in the `check` job as
 `github-actions[bot]`; the App opens and merges the pull request.
 
+The check job installs Node 24 by default. A fork whose checks need another toolchain passes `node-version`
+(for example `'26'`) or `java-version` (a Temurin JDK, for example `'25'`) to `fork-adopt.yml`. Anything else a
+check needs, it installs itself, still without a token (`npx -y pnpm@<version> …`, say).
+
 In CI, the single-process form (`adopt --apply` without `--prepare` or `--publish`) refuses to run.
 
 Third-party actions are pinned by full commit SHA. Our own `Stealthx3/icesuite-devkit@v1.0.0` is pinned by

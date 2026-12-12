@@ -14,6 +14,10 @@
   commit that touches `.github/` is left for review. In CI, the single-process `adopt --apply` refuses to run.
 - Third-party actions in the workflows are pinned by commit SHA.
 
+### Changed
+- `fork-adopt.yml` takes `node-version` (default `24`) and `java-version` (a Temurin JDK, default none) for the
+  check job, so a fork's checks can build with their own toolchain.
+
 ### Added
 - `icesuite fork watch`, for hard forks. It lists the upstream commits since the fork point, leaving out merges,
   that touch a watched path or mention a watched topic, either in the commit message or in a file path.

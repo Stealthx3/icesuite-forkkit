@@ -13,7 +13,7 @@ name: forkkit adopt
 #         contents: write
 #         pull-requests: write
 #         issues: write
-#       with: { app-id: ${{ vars.FORKKIT_APP_ID }} }
+#       with: { app-id: ${{ vars.FORKKIT_APP_ID }} }   # and node-version / java-version for the checks' toolchain
 #       secrets: { app-private-key: ${{ secrets.FORKKIT_APP_KEY }} }
 #
 # Everything it does is set in the fork's .icesuite.json (the fork section); forkkit is installed at the
@@ -27,6 +27,14 @@ on:
         default: ''
       tag:
         description: A stable release to adopt instead of the newest.
+        type: string
+        default: ''
+      node-version:
+        description: Node.js for the check job, where the re-apply step and the checks run (forkkit itself needs 22 or later).
+        type: string
+        default: '24'
+      java-version:
+        description: A Temurin JDK for the check job (e.g. '25'), for forks whose checks build Java. Empty for none.
         type: string
         default: ''
       app-id:
@@ -59,7 +67,12 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 24
+          node-version: ${{ inputs.node-version }}
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        if: inputs.java-version != ''
+        with:
+          distribution: temurin
+          java-version: ${{ inputs.java-version }}
       - uses: Stealthx3/icesuite-devkit@v1.0.0
         with:
           doctor: 'false'
