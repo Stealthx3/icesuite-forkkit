@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadFork } from '../lib/config.mjs';
-import { cmdWatchOne, watchRun, markdownWatch, pathMatcher, topicMatcher, issueTitle } from '../lib/watch.mjs';
+import { cmdWatchOne, watchRun, markdownWatch, pathMatcher, topicMatcher, issueTitle, inlineCode } from '../lib/watch.mjs';
 import { tmp, work, publish, manifest, sh } from './helpers.mjs';
 
 /** upstream main: v1.0.0 (the fork point), then commits in and out of the watched paths and topics, and a merge. */
@@ -118,4 +118,29 @@ test('path and topic matching', () => {
   assert.ok(t.text('Fix feed  parsing for Atom'));
   assert.ok(!t.text('feedparsingx'));
   assert.ok(t.file('services/feed-parsing/a.js') && t.file('lib/feed_parsing.js') && t.file('FeedParsing.ts'));
+});
+
+// Upstream's commit subjects go into the fork's issue: nothing in them may be live Markdown.
+test('a hostile commit subject renders inert: no mentions, references, links, images or HTML', async () => {
+  const w = world();
+  const evil = 'thanks @someone; Fixes #1, see o/r#2 and https://evil.example/x ![i](https://evil.example/i.png) <details>`tick`</details> a|b';
+  w.edit('services/api/server.js', evil);
+  publish(w.up, w.base, 'acme/up');
+  const f = await load(w);
+  const md = markdownWatch(f, watchRun(f, { env: w.env }));
+  const row = md.split('\n').find((l) => l.includes('someone'));
+  assert.ok(row, md);
+  // Remove every code span (a run of backticks up to the same run); what is left must hold none of it.
+  const outside = row.replace(/(`+)(?!`)([\s\S]*?[^`])\1(?!`)/g, '');
+  for (const live of ['@someone', '#1', 'o/r#2', 'https://evil', '![', '<details>', 'tick']) assert.ok(!outside.includes(live), `${live} is live in: ${row}`);
+  assert.equal(row.split(/(?<!\\)\|/).length, 7, `the table row keeps its 5 cells: ${row}`);
+});
+
+test('inlineCode: a fence longer than any backtick run, padded at the edges, pipes escaped', () => {
+  assert.equal(inlineCode('plain'), '`plain`');
+  assert.equal(inlineCode('a `b` c'), '``a `b` c``');
+  assert.equal(inlineCode('``x``'), '``` ``x`` ```');
+  assert.equal(inlineCode('end`'), '`` end` ``');
+  assert.equal(inlineCode('x|y'), '`x\\|y`');
+  assert.equal(inlineCode('one\ntwo'), '`one two`');
 });
