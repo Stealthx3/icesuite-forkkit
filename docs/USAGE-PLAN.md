@@ -35,7 +35,7 @@ Every brief carries the §4.1 usage block; agents spawn no agents of their own.
 | gate-p1-mirror / gate-p1-markers | scripts/gate-p1-*.{sh,mjs} | project | scratch-copy setup and side-by-side diffs by hand |
 | gate-p2-adopt | scripts/gate-p2-adopt.mjs | project | replaying IceRom's adoption by hand |
 | test-matrix | scripts/test-matrix.sh | project | per-Node test runs, shellcheck, YAML check |
-Candidates to watch: a P3 gate script comparing `watch` with IceSignal's fork audit.
+Candidates to watch: `api-commit.mjs` (one commit of a folder's files to a new branch through GitHub's Git Data API, no local clone; used for the P4 drafts while the forks had no workspace clones). The P3 gate script became `scripts/gate-p3-watch.mjs`.
 
 ## Pacing (D)
 One L or two S/M sessions per 5-hour window (§6.1); checkpoint (commit, tick PLAN.md, handoff) at ~80% of a window.
@@ -55,6 +55,7 @@ The 80% weekly headroom and 70% tight-week rules apply after the owner's 2–9 D
 ## Log
 - 2026-12-03 — adopted v1.3
 - 2026-12-11 — P2 resumed and run in the lab; PR #4 merged. Slide: medium → high for the review fix (adopt's checks could read the write token; safety-rule code)
+- 2026-12-12 — paused, then resumed the same evening; release prep for 1.0.0 (the owner approved the release; the coordinating session tags it)
 - 2026-12-12 — P3 merged (#5, #6). P4 rollout at medium: forkkit #7, drafts icetome#2 and IceSignal#1, requests to IceBreaker and IceFin Player through the coordinating session
 - 2026-12-11 — P3 opens with 3.0, adopt's two-job split, at high (same reason); back to medium for `watch` (3.1, 3.2)
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [1.0.0] — 2026-12-12
+
 ### Security
 - adopt's re-apply step and checks run upstream's code, so they never get the fork's write token:
   - Credentials are removed from their environment.

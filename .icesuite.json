@@ -12,5 +12,5 @@
   },
   "lab": { "env": "lab.env", "roles": ["main"] },
   "progress": { "config": "progress.config.json" },
-  "plugins": { "icesuite-forkkit": "0.1.0" }
+  "plugins": { "icesuite-forkkit": "1.0.0" }
 }

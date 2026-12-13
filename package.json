@@ -1,6 +1,6 @@
 {
   "name": "icesuite-forkkit",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Keep IceSuite forks up with their upstreams: an icesuite-devkit plug-in that adds icesuite fork (status, mirror, canary, adopt, markers, watch) and reusable workflows.",
   "license": "MIT",
   "author": "Stealthx3",
