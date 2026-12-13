@@ -66,7 +66,7 @@ forkkit needs devkit 1.0.0 and Node 22 or later. List it in `.icesuite.json` wit
   "schemaVersion": 1,
   "devkit": "1.0.0",
   "project": { "name": "icetome", "title": "IceTome", "repo": "Stealthx3/icetome" },
-  "plugins": { "icesuite-forkkit": "0.1.0" },
+  "plugins": { "icesuite-forkkit": "1.0.0" },
   "fork": {
     "upstream": "grimmory-tools/grimmory",
     "kind": "tracking",

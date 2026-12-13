@@ -20,8 +20,10 @@
 
 ## Next
 
-1. Owner: accept the P2 and P3 gates, tag forkkit v1.0.0 (the release workflow publishes the `.tgz` the shared
-   workflows install), and create the GitHub App.
+1. Release prep for 1.0.0 is in a PR (`chore/release-1.0.0`); the gates P0–P3 are accepted (#8). After it
+   merges, the coordinating session tags v1.0.0, and the release workflow publishes the `.tgz` the shared
+   workflows install. Then the owner sets up the GitHub App and enters `FORKKIT_APP_ID` and `FORKKIT_APP_KEY`
+   themselves; forkkit never handles the key.
 2. Then mark icetome#2 and IceSignal#1 ready. In IceTome, merge `upstream.yml` and let `mirror` run once before
    relying on `markers`.
 3. **4.2**, the P4 gate: each fork's first scheduled run succeeds, or fails only on a real upstream conflict.
