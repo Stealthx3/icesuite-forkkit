@@ -17,7 +17,7 @@ These ai-assets standards apply, vendored under `docs/standards/`:
 ## Rules
 
 - **No dependencies.** Node 22+ built-in modules, plus devkit's public modules (`icesuite-devkit/manifest`,
-  `/schema`) found at run time (`lib/devkit.mjs`). Built against devkit 1.0.0, pinned in `.icesuite.json`.
+  `/schema`) found at run time (`lib/devkit.mjs`). Built against devkit 1.1.0, pinned in `.icesuite.json`.
 - **Scratch repositories only.** No test touches a real fork; tests use local bare repositories through
   `FORKKIT_GIT_BASE`. Gate runs read real forks over HTTPS and change nothing.
 - **Nothing is ever pushed upstream.** `mirror` only fast-forwards. Every command that changes anything goes

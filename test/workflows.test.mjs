@@ -18,7 +18,7 @@ for (const [name, perms] of Object.entries(WRITES)) {
     assert.deepEqual(block, perms);
     assert.match(y, /^concurrency:\n {2}group: forkkit-\$\{\{ github\.repository \}\}/m);
     assert.doesNotMatch(y, /--force|push -f\b/);
-    assert.match(y, /uses: Stealthx3\/icesuite-devkit@v1\.0\.0/);
+    assert.match(y, /uses: Stealthx3\/icesuite-devkit@v1\.1\.0/);
     assert.match(y, /plugins\['icesuite-forkkit'\]/);
   });
 }

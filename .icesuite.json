@@ -1,8 +1,13 @@
 {
-  "$schema": "https://raw.githubusercontent.com/Stealthx3/icesuite-devkit/v1.0.0/schemas/icesuite.schema.json",
+  "$schema": "https://raw.githubusercontent.com/Stealthx3/icesuite-devkit/v1.1.0/schemas/icesuite.schema.json",
   "schemaVersion": 1,
-  "devkit": "1.0.0",
-  "project": { "name": "icesuite-forkkit", "title": "icesuite-forkkit", "repo": "Stealthx3/icesuite-forkkit", "kind": "tool" },
+  "devkit": "1.1.0",
+  "project": {
+    "name": "icesuite-forkkit",
+    "title": "icesuite-forkkit",
+    "repo": "Stealthx3/icesuite-forkkit",
+    "kind": "tool"
+  },
   "standards": {
     "PII-REDACTION-STANDARD": "v1",
     "PROGRESS-BAR-STANDARD": "v1",
@@ -10,7 +15,16 @@
     "TOKEN-USAGE-OPTIMIZATION-STANDARD": "v1.3",
     "VM-LAB-STANDARD": "v1.2"
   },
-  "lab": { "env": "lab.env", "roles": ["main"] },
-  "progress": { "config": "progress.config.json" },
-  "plugins": { "icesuite-forkkit": "1.0.0" }
+  "lab": {
+    "env": "lab.env",
+    "roles": [
+      "main"
+    ]
+  },
+  "progress": {
+    "config": "progress.config.json"
+  },
+  "plugins": {
+    "icesuite-forkkit": "1.0.0"
+  }
 }

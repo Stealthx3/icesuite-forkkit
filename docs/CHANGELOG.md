@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed
+- Built against devkit 1.1.0: `.icesuite.json` pins it, and the workflows (the CI, the release and the five
+  reusable fork workflows) use `Stealthx3/icesuite-devkit@v1.1.0`. The action installs the devkit a fork pins,
+  so forks on 1.0.0 are unaffected.
+
 ## [1.0.0] — 2026-12-12
 
 ### Security

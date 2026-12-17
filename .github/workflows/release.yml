@@ -24,7 +24,7 @@ jobs:
           v="$(node -p "require('./package.json').version")"
           [ "$GITHUB_REF_NAME" = "v$v" ] || { echo "tag $GITHUB_REF_NAME but package.json says $v"; exit 1; }
           grep -q "^## \[$v\]" docs/CHANGELOG.md || { echo "no changelog section for $v"; exit 1; }
-      - uses: Stealthx3/icesuite-devkit@v1.0.0
+      - uses: Stealthx3/icesuite-devkit@v1.1.0
         env:
           ICESUITE_PLUGIN_PATH: ${{ github.workspace }}
       - name: Tests
