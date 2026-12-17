@@ -135,5 +135,5 @@ check needs, it installs itself, still without a token (`npx -y pnpm@<version> â
 
 In CI, the single-process form (`adopt --apply` without `--prepare` or `--publish`) refuses to run.
 
-Third-party actions are pinned by full commit SHA. Our own `Stealthx3/icesuite-devkit@v1.0.0` is pinned by
+Third-party actions are pinned by full commit SHA. Our own `Stealthx3/icesuite-devkit@v1.1.0` is pinned by
 tag.

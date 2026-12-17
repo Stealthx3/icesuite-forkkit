@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: ${{ matrix.node }}
-      - uses: Stealthx3/icesuite-devkit@v1.0.0   # installs the pinned devkit, runs icesuite doctor
+      - uses: Stealthx3/icesuite-devkit@v1.1.0   # installs the pinned devkit, runs icesuite doctor
       - name: Fork manifests
         run: icesuite fork check $(printf -- '--manifest %s ' examples/forks/*.icesuite.json)
       - name: Tests
@@ -41,7 +41,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
-      - uses: Stealthx3/icesuite-devkit@v1.0.0
+      - uses: Stealthx3/icesuite-devkit@v1.1.0
         with:
           doctor: 'false'
       - name: shellcheck
