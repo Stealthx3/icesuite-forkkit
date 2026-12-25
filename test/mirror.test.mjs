@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { loadFork } from '../lib/config.mjs';
-import { mirrorDecision, cmdMirrorOne, divergedIssue } from '../lib/mirror.mjs';
+import fs from 'node:fs';
+import { mirrorDecision, cmdMirrorOne, divergedIssue, isWorkflowsRejection, workflowsIssue } from '../lib/mirror.mjs';
+import { GitError } from '../lib/git.mjs';
 import { tmp, work, publish, manifest, sh } from './helpers.mjs';
 
 const BIN = new URL('../bin/fork.mjs', import.meta.url).pathname;
@@ -143,4 +145,65 @@ test('the issue text names the branch, release and both commits', () => {
   const { title, body } = divergedIssue({ fork: { upstream: 'acme/up' } }, d);
   assert.equal(title, 'forkkit: the upstream branch has diverged from acme/up');
   assert.ok(body.includes('a'.repeat(40)) && body.includes('b'.repeat(40)) && body.includes('**v2**'));
+});
+
+// GitHub refuses a push that changes workflow files when the token lacks the workflows permission.
+const REFUSAL = "git push -q failed: ! [remote rejected] abc -> upstream (refusing to allow a GitHub App to create or update workflow `.github/workflows/build.yml` without `workflows` permission) | error: failed to push some refs";
+
+test('a push refused for the workflows permission files one issue naming the release, commit and workflow files, and passes', async () => {
+  const root = tmp();
+  const base = path.join(root, 'remotes');
+  const up = work(path.join(root, 'up'));
+  up.commit('u1'); up.tag('v1.0.0');
+  fs.mkdirSync(path.join(up.dir, '.github/workflows'), { recursive: true });
+  fs.writeFileSync(path.join(up.dir, '.github/workflows/build.yml'), 'on: push\n');
+  up.commit('u2'); up.tag('v1.1.0');
+  publish(up, base, 'acme/up');
+  const fw = work(path.join(root, 'forkwork'));
+  fw.git('fetch', '-q', up.dir, '+refs/tags/*:refs/tags/*');
+  fw.git('reset', '-q', '--hard', 'v1.0.0');
+  fw.commit('own1', 'own.txt');
+  fw.git('branch', 'upstream', 'v1.0.0^{commit}');
+  const bare = publish(fw, base, 'me/fork', ['+refs/heads/*:refs/heads/*']);
+  const clone = path.join(root, 'clone');
+  sh(root, 'clone', '-q', bare, clone);
+  const env = { ...process.env, FORKKIT_GIT_BASE: `file://${base}`, FORKKIT_CACHE: path.join(root, 'cache'), FORKKIT_GH: '0' };
+  delete env.CI;
+  const before = sh(bare, 'rev-parse', 'upstream');
+  const f = await loadFork(manifest(root, 'fork', 'me/fork', { upstream: 'acme/up', kind: 'tracking' }));
+  const filed = [];
+  const issue = async (repo, title, body) => { filed.push({ repo, title, body }); return { number: 7, url: 'u7', created: filed.length === 1 }; };
+  const push = () => { throw new GitError(REFUSAL); };
+  const q = quiet();
+  assert.equal(await cmdMirrorOne(f, { dryRun: false, repo: clone }, { env, log: q.log, issue, push }), 0);
+  assert.equal(sh(bare, 'rev-parse', 'upstream'), before); // unchanged
+  assert.equal(filed.length, 1);
+  const to = sh(up.dir, 'rev-parse', 'v1.1.0^{commit}');
+  assert.equal(filed[0].title, 'forkkit: mirror needs the workflows permission to move upstream');
+  assert.match(filed[0].body, /\*\*v1\.1\.0\*\*/);
+  assert.ok(filed[0].body.includes(to) && filed[0].body.includes(before));
+  assert.match(filed[0].body, /- `\.github\/workflows\/build\.yml`/);
+  assert.match(filed[0].body, /`workflow` scope/);
+  assert.match(filed[0].body, /`app-id`.*\*\*Workflows\*\* permission/);
+  assert.match(q.lines.join('\n'), /refused: v1\.1\.0 changes workflow files \(\.github\/workflows\/build\.yml\)/);
+  // The next run updates the same issue (same title), and a dry run files nothing.
+  await cmdMirrorOne(f, { dryRun: false, repo: clone }, { env, log: quiet().log, issue, push });
+  assert.equal(filed[1].title, filed[0].title);
+  assert.equal(await cmdMirrorOne(f, { dryRun: true, repo: clone }, { env, log: quiet().log, issue, push }), 0);
+  assert.equal(filed.length, 2);
+});
+
+test('any other push failure still fails the run', async () => {
+  const w = world('v1.1.0');
+  const push = () => { throw new GitError('git push -q failed: ! [rejected] (non-fast-forward)'); };
+  await assert.rejects(cmdMirrorOne(await fork(w), { dryRun: false, repo: w.clone }, { env: w.env, log: quiet().log, issue: async () => assert.fail('no issue'), push }), /non-fast-forward/);
+});
+
+test('isWorkflowsRejection: GitHub App, OAuth App and token wordings', () => {
+  assert.ok(isWorkflowsRejection(new Error(REFUSAL)));
+  assert.ok(isWorkflowsRejection('refusing to allow an OAuth App to create or update workflow `.github/workflows/ci.yml` without `workflow` scope'));
+  assert.ok(isWorkflowsRejection('refusing to allow a Personal Access Token to create or update workflow `.github/workflows/ci.yml` without `workflow` scope'));
+  assert.ok(!isWorkflowsRejection('! [rejected] main -> main (non-fast-forward)'));
+  const { body } = workflowsIssue({ fork: { upstream: 'a/b' } }, { branch: 'upstream', tag: 'v2', to: 'f'.repeat(40), from: null }, null);
+  assert.match(body, /could not list them/);
 });
