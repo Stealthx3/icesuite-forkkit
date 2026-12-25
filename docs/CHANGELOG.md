@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Fixed
+- `mirror`: when GitHub refuses the push because the release changes workflow files and the token lacks the
+  workflows permission, mirror leaves the branch alone, files (or comments on) one issue per mirror branch, and
+  passes. The issue names the release, the commit and the workflow files, and gives both fixes: a one-off push
+  with a token that has the `workflow` scope, or an `app-id` for a GitHub App with the Workflows permission.
+  Any other push failure still fails the run.
+
 ### Changed
 - Built against devkit 1.1.0: `.icesuite.json` pins it, and the workflows (the CI, the release and the five
   reusable fork workflows) use `Stealthx3/icesuite-devkit@v1.1.0`. The action installs the devkit a fork pins,

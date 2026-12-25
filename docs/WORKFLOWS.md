@@ -75,6 +75,16 @@ secrets. Without the App, mirror and adopt fall back to the workflow token. That
 start other workflows from its pushes and pull requests, so an adoption pull request would get no CI. The owner
 creates the App before rollout (P4).
 
+### Releases that change workflow files
+
+GitHub refuses a push that creates or changes files under `.github/workflows/` unless the token may change
+workflows. The workflow token can't. A GitHub App can, if it has the **Workflows** permission. When a release
+changes workflow files and the push is refused, `mirror` leaves the branch where it was. It files one issue
+(`forkkit: mirror needs the workflows permission to move <branch>`) and the run passes. The issue names the
+release, the commit and the workflow files, and gives the two fixes:
+- fast-forward the branch once by hand, with a token that has the `workflow` scope;
+- or pass `app-id` for an App with that permission.
+
 ## When adoption merges itself
 
 Only when all of these hold. Anything short of an explicit pass leaves the pull request for a person.
