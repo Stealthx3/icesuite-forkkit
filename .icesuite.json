@@ -25,6 +25,6 @@
     "config": "progress.config.json"
   },
   "plugins": {
-    "icesuite-forkkit": "1.0.0"
+    "icesuite-forkkit": "1.0.1"
   }
 }

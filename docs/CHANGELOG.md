@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [1.0.1] — 2026-12-27
+
 ### Fixed
 - `mirror`: when GitHub refuses the push because the release changes workflow files and the token lacks the
   workflows permission, mirror leaves the branch alone, files (or comments on) one issue per mirror branch, and
